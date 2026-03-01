@@ -1,0 +1,73 @@
+import { StyledToggle } from "components/toggle.slint";
+import { Theme } from "theme.slint";
+import { StyledButtonText } from "components/button.slint";
+import { StyledTextInput } from "components/input.slint";
+import { StyledDialog } from "components/dialog.slint";
+
+export component MainWindow inherits Window {
+    width: 800px;
+    height: 600px;
+    background: Theme.background;
+
+    dialog := StyledDialog {
+        visible: true;
+        show-accept-button: true;
+        show-reject-button: true;
+        width: 400px;
+        height: 300px;
+        header: "You realy want to delete this chat?";
+        accept-button-text: "Yes";
+        reject-button-text: "No";
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        close-policy: PopupClosePolicy.no-auto-close;
+
+        rejected => {
+            self.close();
+        }
+        accepted => {
+            self.close();
+        }
+    }
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        alignment: center;
+        spacing: 50px;
+
+        StyledToggle {
+            width: 120px;
+            height: 50px;
+        }
+
+        StyledButtonText {
+            text: "Delete!";
+            is-active: true;
+
+            clicked => {
+                dialog.show();
+            }
+        }
+
+        StyledButtonText {
+            text: "Open!";
+            is-active: false;
+        }
+
+        StyledButtonText {
+            text: "Delete";
+            can-auto-unblocked: false;
+            is-accent-action: true;
+        }
+
+        StyledTextInput {
+            placeholder: "Message...";
+        }
+
+        StyledTextInput {
+            placeholder: "Password";
+            is-password: true;
+        }
+    }
+}

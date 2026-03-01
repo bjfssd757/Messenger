@@ -1,0 +1,40 @@
+import { Wrapper } from "wrapper.slint";
+import { Theme } from "../theme.slint";
+
+export component StyledToggle {
+    in-out property <bool> is-active: false;
+
+    callback state-changed(is-active: bool);
+
+    state-changed => {
+        is-active = !is-active;
+    }
+
+    Wrapper {
+        is-inset: false;
+        border-radius: parent.height / 2;
+        background: is-active ? Theme.accent-primary : Theme.surface;
+        width: parent.width;
+        height: parent.height;
+
+        handle := Wrapper {
+            is-inset: is-active ? true : false;
+            x: is-active ? parent.width - self.width - 6px : 6px;
+            y: (parent.height - self.height) / 2;
+            width: parent.height - 12px;
+            height: self.width;
+            border-radius: self.height / 2;
+            background: parent.background;
+
+            animate x { duration: Theme.transition-duration-normal; }
+        }
+
+        animate background { duration: Theme.transition-duration-normal; }
+
+        TouchArea {
+            clicked => {
+                root.state-changed(is-active);
+            }
+        }
+    }
+}

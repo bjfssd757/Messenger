@@ -1,0 +1,32 @@
+import { ScrollView } from "std-widgets.slint";
+
+export struct ServerInfo {
+    id: int,
+    name: string,
+    icon: image,
+    is-active: bool,
+}
+
+export component ServerList inherits Rectangle {
+    in property <[ServerInfo]> servers;
+    callback goToServer(id: int);
+
+    VerticalLayout {
+        ScrollView {
+            vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+            horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+
+            for server[i] in servers: TouchArea {
+                Image {
+                    source: server.icon;
+                    width: 16px;
+                    height: 16px;
+                }
+
+                clicked => {
+                    goToServer(server.id);
+                }
+            }
+        }
+    }
+}

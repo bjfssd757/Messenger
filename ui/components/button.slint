@@ -1,0 +1,132 @@
+import { Theme } from "../theme.slint";
+import { Wrapper } from "wrapper.slint";
+
+export component StyledButtonText {
+    in-out property <string> text: "";
+    in-out property <bool> can-auto-unblocked: true;
+    in-out property <bool> is-active: true;
+    in-out property <bool> is-accent-action: false;
+
+    callback clicked();
+
+    width: self.preferred-width;
+    height: self.preferred-height;
+
+    timer := Timer {
+        running: false;
+        interval: 500ms;
+
+        triggered => {
+            toggle-state();
+        }
+    }
+
+    public function toggle-state() {
+        if can-auto-unblocked && is-active == true {
+            is-active = false;
+            timer.start();
+        } else if can-auto-unblocked && is-active == false {
+            is-active = true;
+            timer.stop();
+        } else {
+            is-active = false;
+        }
+    }
+
+    Wrapper {
+        property <color> base-bg: root.is-accent-action ? Theme.accent-warning : Theme.card;
+        background: base-bg;
+        is-inset: false;
+
+        states [
+            disabled when !root.is-active: {
+                background: base-bg.darker(Theme.is-dark ? 30% : 50%);
+            }
+            pressed when touch-area.pressed && root.is-active: {
+                is-inset: true;
+            }
+            hover when touch-area.has-hover && root.is-active: {
+                drop-shadow-blur: Theme.shadow-blur + 4px;
+                background: base-bg.darker(Theme.is-dark ? 20% : 40%);
+            }
+        ]
+
+        animate background { duration: Theme.transition-duration-normal; }
+
+        touch-area := TouchArea {
+            width: parent.width;
+            height: parent.height;
+
+            clicked => {
+                if root.is-active {
+                    root.clicked();
+                    root.toggle-state();
+                }
+            }
+        }
+
+        HorizontalLayout {
+            padding-bottom: 12px;
+            padding-top: 12px;
+            padding-left: 24px;
+            padding-right: 24px;
+
+            Text {
+                text: root.text;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+                font-family: Theme.font-family;
+                font-size: Theme.font-size-base;
+                font-weight: Theme.font-weight-regular;
+                color: is-active ? Theme.text-nain : Theme.text-muted;
+            }
+        }
+    }
+}
+
+export component StyledButtonImage {
+    in-out property <image> image;
+    in-out property <bool> is-active: true;
+
+    callback clicked();
+
+    public function toggle-state() {
+        is-active = !is-active;
+    }
+
+    Wrapper {
+        background: Theme.card;
+        is-inset: false;
+
+        states [
+            hover when touch-area.has-hover: {
+                drop-shadow-blur: Theme.shadow-blur + 4px;
+                background: Theme.card.darker(Theme.is-dark ? 20% : 40%);
+            }
+            pressed when touch-area.pressed: {
+                is-inset: true;
+            }
+            disabled when !root.is-active: {
+                background: Theme.card.darker(Theme.is-dark ? 30% : 50%);
+            }
+        ]
+
+        animate background { duration: Theme.transition-duration-normal; }
+
+        touch-area := TouchArea {
+            width: parent.width;
+            height: parent.height;
+
+            clicked => {
+                root.clicked();
+                root.toggle-state();
+            }
+        }
+
+        Image {
+            source: root.image;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+    }
+}

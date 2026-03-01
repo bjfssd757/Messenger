@@ -1,0 +1,94 @@
+import { Theme } from "../theme.slint";
+import { Wrapper } from "wrapper.slint";
+
+export component StyledTextInput {
+    in-out property <string> placeholder: "";
+    in-out property <string> text <=> input.text;
+    in-out property <bool> is-active: true;
+    in-out property <bool> is-error: false;
+    in-out property <bool> is-password: false;
+    property <bool> show-password: false;
+
+    forward-focus: input;
+    min-height: 40px;
+    min-width: 200px;
+    horizontal-stretch: 1;
+
+    callback text-changed(text: string);
+    callback entered(text: string);
+
+    public function toggle-error() {
+        is-error = !is-error;
+    }
+
+    Wrapper {
+        background: root.is-error ? Theme.input-field.darker(10%) : Theme.input-field;
+        is-inset: true;
+        border-radius: Theme.border-radius-sm;
+
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 8px;
+            spacing: 8px;
+
+            input := TextInput {
+                vertical-alignment: center;
+                font-size: Theme.font-size-base;
+                font-family: Theme.font-family;
+                color: root.is-active ? Theme.text-nain : Theme.text-muted;
+                enabled: root.is-active;
+                input-type: root.is-password && !root.show-password ? InputType.password : InputType.text;
+
+                if self.text == "": Text {
+                    text: root.placeholder;
+                    color: Theme.text-secondary;
+                    vertical-alignment: center;
+                }
+
+                key-pressed(event) => {
+                    if event.text == Key.Escape {
+                        self.clear-focus();
+                        return accept;
+                    }
+                    return reject;
+                }
+
+                edited => {
+                    root.text-changed(self.text);
+                }
+
+                accepted => {
+                    root.entered(self.text);
+                    self.clear-focus();
+                }
+            }
+
+            if root.is-password: TouchArea {
+                width: 24px;
+                clicked => {
+                    root.show-password = !root.show-password;
+                }
+
+                Image {
+                    source: root.show-password ? @image-url("../assets/icons/visibility.svg") : @image-url("../assets/icons/visibility_off.svg");
+                    width: 18px;
+                    height: 18px;
+                    colorize: parent.has-hover ? Theme.accent-primary : Theme.accent-secondary;
+                }
+            }
+        }
+
+        states [
+            error when root.is-error: {
+                border-color: Theme.accent-warning;
+                border-radius: Theme.border-radius-sm + 4px;
+                background: Theme.input-field.darker(10%);
+            }
+            focused when input.has-focus: {
+                background: Theme.input-field.brighter(5%);
+            }
+        ]
+
+        animate background, border-color, border-radius { duration: Theme.transition-duration-fast; }
+    }
+}

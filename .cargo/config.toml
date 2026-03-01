@@ -1,0 +1,5 @@
+# [build]
+# rustflags = ["-Zpolonius"]
+
+# [check]
+# rustflags = ["Zpolonius"]
