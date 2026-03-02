@@ -1,0 +1,38 @@
+syntax="proto3";
+
+package network;
+
+service NetworkNode {
+    rpc Join(JoinRequest) returns (JoinResponse);
+    rpc ProposeChange(ChangeRequest) returns (ChangeResponse);
+    rpc SyncGlobalState(State) returns (Ack);
+}
+
+message JoinRequest {
+    string name = 1;
+    string public_key = 2;
+}
+
+message JoinResponse {
+    bool accepted = 1;
+    string network_config = 2;
+}
+
+message ChangeRequest {
+    bytes delta = 1;
+    bytes signature = 2;
+}
+
+message ChangeResponse {
+    bool validated = 1;
+    string reason = 2;
+}
+
+message State {
+    map<string, bytes> data = 1;
+    uint64 version = 2;
+}
+
+message Ack {
+    bool ok = 1;
+}
